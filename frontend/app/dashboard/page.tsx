@@ -14,7 +14,7 @@
 //   const [searchQuery, setSearchQuery] = useState(''); // 1. Search State
 //   const router = useRouter();
 
-//   const API_BASE_URL = 'http://127.0.0.1:8000';
+//   const API_BASE_URL = 'http://127.0.0.1:8001';
 
 //   const fetchTodos = async () => {
 //     const token = localStorage.getItem('token');
@@ -205,7 +205,7 @@
 
 //   const fetchTodos = async (token: string) => {
 //     try {
-//       const response = await fetch('http://localhost:8000/todos/', {
+//       const response = await fetch('http://localhost:8001/todos/', {
 //         headers: { 'Authorization': `Bearer ${token}` }
 //       });
 //       const data = await response.json();
@@ -302,18 +302,20 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Header from '../../components/Header'; 
+import Header from '../../components/Header';
 import AddTodo from '../../components/AddTodo';
 import TodoItem from '../../components/TodoItem';
+import ChatWindow from '../../components/ChatWindow';
 
 export default function Dashboard() {
   const [todos, setTodos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAuth, setIsAuth] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isChatOpen, setIsChatOpen] = useState(false);
   const router = useRouter();
 
-  const API_BASE_URL = 'http://127.0.0.1:8000';
+  const API_BASE_URL = 'http://127.0.0.1:8001';
 
   const fetchTodos = async () => {
     const token = localStorage.getItem('token');
@@ -348,7 +350,7 @@ export default function Dashboard() {
       router.push('/login');
     } else {
       setIsAuth(true);
-      fetchTodos(); 
+      fetchTodos();
     }
   }, []);
 
@@ -357,9 +359,9 @@ export default function Dashboard() {
     try {
       const response = await fetch(`${API_BASE_URL}/todos/`, {
         method: 'POST',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}` 
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({ title, priority: 'medium', completed: false, description: '' }),
       });
@@ -394,9 +396,9 @@ export default function Dashboard() {
     try {
       const response = await fetch(`${API_BASE_URL}/todos/${id}`, {
         method: 'PUT',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}` 
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify(updatedData),
       });
@@ -414,6 +416,18 @@ export default function Dashboard() {
     todo.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const handleOpenChat = () => {
+    setIsChatOpen(true);
+  };
+
+  const handleCloseChat = () => {
+    setIsChatOpen(false);
+  };
+
+  const handleRefreshTodos = () => {
+    fetchTodos(); // Refresh the todo list after AI operations
+  };
+
   return (
     <div className="min-h-screen bg-[#0f172a] text-white selection:bg-purple-500/30">
       {/* Background Decor */}
@@ -426,7 +440,7 @@ export default function Dashboard() {
 
       <main className="max-w-4xl mx-auto py-12 px-6">
         <div className="bg-slate-900/40 backdrop-blur-xl p-8 rounded-[2.5rem] border border-slate-800 shadow-2xl">
-          
+
           {/* Header Section */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
             <div>
@@ -435,12 +449,23 @@ export default function Dashboard() {
               </h2>
               <p className="text-slate-400 font-medium mt-1">Organize your workflow efficiently</p>
             </div>
-            <button 
-              onClick={fetchTodos} 
-              className="px-5 py-2 bg-slate-800/50 hover:bg-slate-700/50 border border-slate-700 rounded-xl text-sm font-bold transition-all active:scale-95"
-            >
-              🔄 Refresh
-            </button>
+            <div className="flex gap-3">
+              <button
+                onClick={fetchTodos}
+                className="px-5 py-2 bg-slate-800/50 hover:bg-slate-700/50 border border-slate-700 rounded-xl text-sm font-bold transition-all active:scale-95"
+              >
+                🔄 Refresh
+              </button>
+              <button
+                onClick={handleOpenChat}
+                className="px-5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 border border-slate-700 rounded-xl text-sm font-bold transition-all active:scale-95 flex items-center gap-2"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                </svg>
+                AI Assistant
+              </button>
+            </div>
           </div>
 
           <div className="space-y-6">
@@ -462,7 +487,7 @@ export default function Dashboard() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
-            
+
             {/* Tasks List */}
             <div className="mt-10 min-h-[300px]">
               {loading ? (
@@ -475,9 +500,9 @@ export default function Dashboard() {
                   {filteredTodos.length > 0 ? (
                     filteredTodos.map((todo) => (
                       <div key={todo.id} className="transition-all duration-300 hover:translate-x-1">
-                        <TodoItem 
-                          todo={todo} 
-                          onDelete={handleDeleteTask} 
+                        <TodoItem
+                          todo={todo}
+                          onDelete={handleDeleteTask}
                           onUpdate={(updatedData: any) => handleUpdateTask(todo.id, updatedData)}
                         />
                       </div>
@@ -494,7 +519,29 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+
+        {/* Floating Chat Button */}
+        {!isChatOpen && (
+          <button
+            onClick={handleOpenChat}
+            className="fixed bottom-8 right-8 w-16 h-16 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full shadow-xl flex items-center justify-center hover:from-purple-500 hover:to-indigo-500 transition-all transform hover:scale-105 z-40"
+            aria-label="Open AI Assistant"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+          </button>
+        )}
       </main>
+
+      {/* Chat Window */}
+      {isChatOpen && (
+        <ChatWindow
+          isOpen={isChatOpen}
+          onClose={handleCloseChat}
+          onRefreshTodos={handleRefreshTodos}
+        />
+      )}
     </div>
   );
 }

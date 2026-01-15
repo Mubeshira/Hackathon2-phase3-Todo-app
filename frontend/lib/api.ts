@@ -1,7 +1,7 @@
 // frontend/lib/api.ts
 // API helper functions for making requests to the backend
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001';
 
 interface ApiOptions extends RequestInit {
   token?: string;

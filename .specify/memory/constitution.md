@@ -10,7 +10,7 @@
 ## Branding Guidelines
 
 - **Background**: Pure White (#FFFFFF)
-- **Primary Buttons**: Purple (#800080)
+- **Primary Buttons**: Purple (#800180)
 - **Detailing/Accents**: Pink (#FF69B4)
 
 ## Development Principles

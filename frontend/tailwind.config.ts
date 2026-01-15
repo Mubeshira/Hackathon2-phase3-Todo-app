@@ -13,7 +13,7 @@ module.exports = {
         // Purple primary buttons as required by constitution
         primary: {
           500: '#9333EA',
-          600: '#800080', // Purple as specified in requirements
+          600: '#800180', // Purple as specified in requirements
         },
         // Pink detailing/accents as required by constitution
         accent: {

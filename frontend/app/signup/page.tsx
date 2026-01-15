@@ -23,7 +23,7 @@
 //     console.log("Sending data to backend..."); // Debugging
 
 //     try {
-//       const response = await fetch('http://localhost:8000/auth/register', {
+//       const response = await fetch('http://localhost:8001/auth/register', {
 //         method: 'POST',
 //         headers: { 
 //           'Content-Type': 'application/json',
@@ -53,7 +53,7 @@
 //       }
 //     } catch (err) {
 //       console.error("Fetch Error:", err);
-//       setError('Connection refused. Please check if your FastAPI server is running on port 8000.');
+//       setError('Connection refused. Please check if your FastAPI server is running on port 8001.');
 //     } finally {
 //       setLoading(false);
 //     }
@@ -166,7 +166,7 @@ export default function SignupPage() {
     setLoading(true);
     
     try {
-      const response = await fetch('http://localhost:8000/auth/register', {
+      const response = await fetch('http://localhost:8001/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
